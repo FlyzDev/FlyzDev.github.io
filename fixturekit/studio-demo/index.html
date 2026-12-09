@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Inspect a recorded FixtureKit Studio synthetic test run without installing Python or connecting any devices.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://flyzdev.github.io/fixturekit/studio-demo/">
+<title>FixtureKit Studio | Recorded demo</title>
+<style>
+:root{color-scheme:dark;--bg:#101419;--panel:#191f27;--line:#313b48;--text:#eef2f7;--muted:#aebaca;--accent:#92d9ff;--ok:#8be3ba}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:32px 24px}a{color:var(--accent);text-underline-offset:3px}a:focus-visible,pre:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+header{border-bottom:1px solid var(--line);padding-bottom:24px}.kicker{color:var(--accent);text-transform:uppercase;font-size:12px;font-weight:700;letter-spacing:1px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.2;margin:12px 0}h2{font-size:23px;margin:30px 0 10px}p{color:var(--muted)}p code{overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.metric{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:10px}.metric strong{display:block;font-size:29px;font-variant-numeric:tabular-nums}
+.primary{display:inline-block;padding:10px 16px;background:var(--accent);color:#101419;font-weight:700;border-radius:8px;text-decoration:none}
+ul{padding-left:22px}li{margin:8px 0}.report-link{display:inline-block;min-height:24px;padding:2px 0}.raw-link{font-size:13px}pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,monospace}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:480px){main{padding:20px 14px}.metrics{gap:7px}.metric{padding:10px}.metric strong{font-size:23px}.metric span{font-size:12px}}
+@media(forced-colors:active){.primary{border:2px solid LinkText;color:LinkText;background:Canvas;text-decoration:underline}a:focus-visible,pre:focus-visible{outline-color:Highlight}}
+@media print{:root{color-scheme:light;--bg:#fff;--panel:#fff;--line:#aaa;--text:#111;--muted:#333;--accent:#064a70;--ok:#12613c}main{max-width:none;padding:0}body{font-size:12px;line-height:1.45}h1{font-size:28px}h2{font-size:18px;break-after:avoid;margin:18px 0 8px}.metric,pre{break-inside:avoid}.primary{background:transparent;color:var(--accent);padding:0;text-decoration:underline}pre{overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;padding:8px}footer{margin-top:16px}}
+</style>
+</head>
+<body><main>
+<a href="../">FixtureKit home</a>
+<header><p class="kicker">Studio / recorded first-party run</p>
+<h1>Inspect a real synthetic test run.</h1>
+<p>Four Alpha 8 reports from a completed Linux GitHub Actions execution, recorded on December 2, 2026. No installation, account or device connection is needed to inspect this snapshot.</p>
+<div class="metrics"><div class="metric"><strong style="color:var(--ok)">36/36</strong><span>Checks passed</span></div><div class="metric"><strong>4</strong><span>Reports</span></div><div class="metric"><strong>0</strong><span>Failed checks</span></div></div>
+<a class="primary" href="dashboard.html">Open the recorded dashboard</a>
+</header>
+<section><h2>What you can inspect</h2>
+<p>Open a report in the dashboard, or inspect its raw JSON separately.</p>
+<ul><li><a class="report-link" href="dashboard.html#run-1">Climate recovery</a> (<a class="raw-link" href="climate-recovery.json" aria-label="Climate recovery raw JSON">JSON</a>) — six checks of a synthetic virtual sensor scenario.</li>
+<li><a class="report-link" href="dashboard.html#run-2">Frozen sensor recovery</a> (<a class="raw-link" href="climate-frozen.json" aria-label="Frozen sensor recovery raw JSON">JSON</a>) — six checks of the frozen-state scenario.</li>
+<li><a class="report-link" href="dashboard.html#run-3">Cosa compatibility</a> (<a class="raw-link" href="cosa.json" aria-label="Cosa compatibility raw JSON">JSON</a>) — twelve expected parser and projection observations.</li>
+<li><a class="report-link" href="dashboard.html#run-4">Kasa energy compatibility</a> (<a class="raw-link" href="kasa-energy.json" aria-label="Kasa energy compatibility raw JSON">JSON</a>) — twelve expected normalization and projection observations.</li></ul>
+<p>Expected rejection and conversion-error cases can count as passed when the observed behavior matches the reviewed expectation.</p></section>
+<section><h2>Recorded evidence</h2>
+<p>Source revision <code>43917a0</code> · <a href="https://github.com/FlyzDev/fixturekit/actions/runs/46889873850">GitHub Actions run 46889873850</a> · <a href="manifest.json">Collection manifest and SHA-256 checksums</a>.</p>
+<p>The Alpha 8 collection was downloaded from the Linux all-scope job, which used the default hash-checked HA candidate mode. All five report/dashboard files and the canonical manifest were verified before copying. Earlier Alpha 7 snapshots remain in repository history. This is a historical snapshot, not a live result, independent review or proof of universal device compatibility. The dashboard has no JavaScript or remote assets.</p></section>
+<section><h2>Re-create this report locally</h2>
+<p>From a trusted source checkout, with Python 3.9+ only (no uv, Home Assistant or optional packages), re-collect the recorded reports:</p>
+<pre tabindex="0" role="region" aria-label="Commands to re-create the recorded report">git clone https://github.com/FlyzDev/fixturekit.git
+cd fixturekit
+python -m examples.studio.collect_reports --demo --output-dir studio-demo-local</pre>
+<p>Open <code>studio-demo-local/dashboard.html</code>. This validates and renders existing data; it does not execute tests. Use a new output directory each time.</p></section>
+<section><h2>Run your own synthetic trial</h2>
+<p>Studio remains a source-checkout experiment, separate from the published alpha wheel. With Python, Git and uv installed (and a native compiler on Linux/macOS):</p>
+<pre tabindex="0" role="region" aria-label="Commands to run a synthetic trial">git clone https://github.com/FlyzDev/fixturekit.git
+cd fixturekit
+python3 -m examples.studio.run_all --check --scope consumers
+python3 -m examples.studio.run_all --scope consumers --output-dir studio-first-run</pre>
+<p>Open <code>studio-first-run/collection/dashboard.html</code> after the run. Setup needs public dependency downloads. Use only trusted code and synthetic data. <a href="https://github.com/FlyzDev/fixturekit/blob/main/examples/studio/README.md">Studio instructions and limitations</a>.</p>
+<p><a href="https://github.com/FlyzDev/fixturekit/issues/1">Share synthetic workflow feedback</a> · <a href="https://github.com/FlyzDev/fixturekit/blob/main/BETA_READINESS.md">Beta readiness</a></p></section>
+<footer>FixtureKit experimental alpha. Not a live device control service, privacy guarantee or independent endorsement.</footer>
+</main></body></html>
