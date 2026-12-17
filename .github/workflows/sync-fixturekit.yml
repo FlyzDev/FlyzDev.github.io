@@ -1,0 +1,58 @@
+name: Sync FixtureKit copy
+
+# fixturekit/ in this repository is a copy of docs/ in Flyziken/fixturekit, served at
+# https://flyzdev.github.io/fixturekit/. This job keeps the copy from going stale.
+# It needs no secret: the source repository is public and the job uses its own token.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-fixturekit
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch the published source
+        run: git clone --depth 1 https://github.com/Flyziken/fixturekit.git "$RUNNER_TEMP/fixturekit"
+
+      - name: Mirror docs/ into fixturekit/
+        run: rsync -a --delete "$RUNNER_TEMP/fixturekit/docs/" fixturekit/
+
+      - name: Propose the update when the copy is out of date
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- fixturekit)" ]; then
+            echo "fixturekit/ already matches the source."
+            exit 0
+          fi
+          source_commit=$(git -C "$RUNNER_TEMP/fixturekit" rev-parse --short HEAD)
+          branch=sync/fixturekit
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add -A fixturekit
+          git commit -m "Sync fixturekit/ with Flyziken/fixturekit ${source_commit}"
+          git push --force origin "$branch"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            echo "The open pull request for ${branch} now holds ${source_commit}."
+            exit 0
+          fi
+          if ! gh pr create --base "${GITHUB_REF_NAME}" --head "$branch" \
+              --title "Sync fixturekit/ with Flyziken/fixturekit ${source_commit}" \
+              --body "The copy served at https://flyzdev.github.io/fixturekit/ differs from docs/ in Flyziken/fixturekit at ${source_commit}. This pull request mirrors that folder. Opened by the sync workflow; merging publishes it."; then
+            echo "::error::The copy is out of date and the branch ${branch} is pushed, but this workflow may not open pull requests in this repository. Open one from https://github.com/${GITHUB_REPOSITORY}/compare/${GITHUB_REF_NAME}...${branch}"
+            exit 1
+          fi
